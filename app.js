@@ -11,12 +11,12 @@ const blockAdditionallyNight = document.getElementById('input__block__additional
 const inputFree = document.getElementById('input-free')
 const checkboxAdvance = document.getElementById('checkbox-advance')
 const checkboxAdditionally = document.getElementById('checkbox-additionally')
-const checkboxNight = document.getElementById('checkbox-night')
+const checkboxHoliday = document.getElementById('checkbox-holiday')
+const holidayWrapper = document.getElementById('holiday-wrapper')
 const submitBtn = document.getElementById('submit')
 const cleanInput = document.getElementById('clean')
 const blockResult = document.getElementById('block--result')
 const checkboxBlock = document.getElementById('checkbox__block')
-const checkboxBlockNight = document.getElementById('checkbox__block__night')
 const helpWrapper = document.getElementById('help-wrapper')
 const helpBtn = document.getElementById('help-btn')
 
@@ -40,51 +40,46 @@ let sum,
 const themeToggleBtn = document.getElementById('theme-toggle')
 const metaThemeColor = document.querySelector('meta[name="theme-color"]')
 
-// Функция применения темы
 function applyTheme(theme) {
   const html = document.documentElement
   if (theme === 'dark') {
     document.body.classList.add('dark-theme')
-    html.style.colorScheme = 'dark' // Явно для корневого элемента
+    html.style.colorScheme = 'dark'
     if (themeToggleBtn) themeToggleBtn.textContent = '☀️'
     if (metaThemeColor) metaThemeColor.setAttribute('content', '#121212')
   } else {
     document.body.classList.remove('dark-theme')
-    html.style.colorScheme = 'light' // Явно для корневого элемента
+    html.style.colorScheme = 'light'
     if (themeToggleBtn) themeToggleBtn.textContent = '🌙'
     if (metaThemeColor) metaThemeColor.setAttribute('content', '#1668e3')
   }
 }
 
-// Инициализация темы при загрузке
 function initTheme() {
   const savedTheme = localStorage.getItem('app_theme')
-
   if (savedTheme) {
-    // Если пользователь уже выбирал тему ранее — ставим её
     applyTheme(savedTheme)
   } else {
-    // Если выбора нет — проверяем системные настройки устройства
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     applyTheme(prefersDark ? 'dark' : 'light')
   }
 }
 
-// Слушатель клика по кнопке
 if (themeToggleBtn) {
   themeToggleBtn.addEventListener('click', () => {
     const isDark = document.body.classList.contains('dark-theme')
     const newTheme = isDark ? 'light' : 'dark'
     applyTheme(newTheme)
-    localStorage.setItem('app_theme', newTheme) // Запоминаем выбор
+    localStorage.setItem('app_theme', newTheme)
   })
 }
 
-// Запускаем при загрузке страницы
 window.addEventListener('DOMContentLoaded', initTheme)
-// На всякий случай применяем сразу, чтобы избежать "мигания" белым фоном
 initTheme()
 
+// ==========================================
+// КОНСТАНТЫ
+// ==========================================
 const STORAGE_KEY_INPUT1 = 'calculator_input1'
 const HOURS_IN_SHIFT = 8
 const NIGHT_PERCENT = 40
@@ -94,15 +89,14 @@ const TAX_PERCENT = 13
 const HARMFUL_PERCENT = 4
 const MAX_INPUT1 = 9999
 const MAX_INPUT_OTHERS = 99
-const MAX_HOLIDAY_NIGHT_HOURS = 999
+const MAX_HOLIDAY_HOURS = 999
 const MAX_ADDITIONALLY_HOURS = 999
 
-// === Лимиты длины ввода ===
 const MAX_LENGTHS = {
   'input-tariff': 4,
   'input-all-shifts': 2,
   'input-night': 2,
-  'input-holiday': 2,
+  'input-holiday': 3, // Изменено: теперь это часы (до 999)
   'input-free': 2,
   'input-holiday-night': 3,
   'input-additionally': 3,
@@ -162,12 +156,10 @@ function hideToast() {
   if (toast) toast.classList.remove('show')
 }
 
-// === Звук: контекст + разблокировка ===
+// === Звук и вибрация ===
 let audioCtx = null
 let audioUnlocked = false
 
-// «Прогрев» аудио — вызывается на самом первом жесте пользователя.
-// Браузер разрешает звук после любого взаимодействия, а не только по кнопке.
 function unlockAudio() {
   if (audioUnlocked) return
   try {
@@ -180,13 +172,9 @@ function unlockAudio() {
       audioCtx.resume().catch(() => {})
     }
     audioUnlocked = true
-  } catch (e) {
-    // Звук — необязательная функция
-  }
+  } catch (e) {}
 }
 
-// Ловим первое касание в любом месте калькулятора и первое нажатие клавиши.
-// { once: true } — обработчик сработает один раз и снимется.
 if (calculatorElem) {
   calculatorElem.addEventListener('pointerdown', unlockAudio, { once: true })
 }
@@ -199,54 +187,41 @@ function playErrorSound() {
       if (!AC) return
       audioCtx = new AC()
     }
-
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {})
     }
-
     const now = audioCtx.currentTime
-
     const tones = [
       { freq: 520, start: 0, dur: 0.1 },
       { freq: 380, start: 0.12, dur: 0.14 },
     ]
-
     tones.forEach(({ freq, start, dur }) => {
       const osc = audioCtx.createOscillator()
       const gain = audioCtx.createGain()
-
       osc.type = 'sine'
       osc.frequency.setValueAtTime(freq, now + start)
-
       gain.gain.setValueAtTime(0.0001, now + start)
       gain.gain.exponentialRampToValueAtTime(0.18, now + start + 0.01)
       gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur)
-
       osc.connect(gain)
       gain.connect(audioCtx.destination)
-
       osc.start(now + start)
       osc.stop(now + start + dur + 0.02)
     })
-  } catch (e) {
-    // noop
-  }
+  } catch (e) {}
 }
 
 function vibrateError() {
   if (navigator.vibrate) {
     try {
       navigator.vibrate([80, 40, 80])
-    } catch (e) {
-      /* noop */
-    }
+    } catch (e) {}
   }
 }
 
 // === Копирование результата ===
 function copyResult() {
   if (sum == null) return
-
   const text = [
     `Зарплата: ${formatMoney(sumClean)}`,
     `Начислено: ${formatMoney(sum)}`,
@@ -287,9 +262,7 @@ function fallbackCopy(text) {
   ta.select()
   try {
     document.execCommand('copy')
-  } catch (e) {
-    /* noop */
-  }
+  } catch (e) {}
   document.body.removeChild(ta)
 }
 
@@ -315,10 +288,8 @@ blockResult.addEventListener('click', e => {
     function hideLoader() {
       if (!loader) return
       loader.style.opacity = '0'
-
       setTimeout(function () {
         loader.style.display = 'none'
-
         if (appContent) {
           appContent.style.display = 'block'
           setTimeout(function () {
@@ -326,7 +297,6 @@ blockResult.addEventListener('click', e => {
             appContent.classList.add('content-fade-in')
           }, 50)
         }
-
         document.body.classList.add('pwa-loaded')
       }, 300)
     }
@@ -355,27 +325,15 @@ blockResult.addEventListener('click', e => {
       messageInterval = setInterval(updateLoaderMessage, 800)
     }
 
-    let loaderTime
-    if (isStandalone) {
-      loaderTime = 2500
-    } else if (isMobile) {
-      loaderTime = 1500
-    } else {
-      loaderTime = 800
-    }
-
-    if (isGitHubPages) {
-      loaderTime += 1000
-    }
+    let loaderTime = isStandalone ? 2500 : isMobile ? 1500 : 800
+    if (isGitHubPages) loaderTime += 1000
 
     window.addEventListener('load', function () {
       setTimeout(hideLoader, 500)
     })
 
     setTimeout(function () {
-      if (loader && loader.style.display !== 'none') {
-        hideLoader()
-      }
+      if (loader && loader.style.display !== 'none') hideLoader()
     }, 5000)
 
     setTimeout(hideLoader, loaderTime)
@@ -397,9 +355,7 @@ function validateAllInputs() {
   const hourlyRate = getNumberValue(inputTariff)
   const totalShifts = getNumberValue(inputAllShifts)
   const nightShifts = getNumberValue(inputNight)
-  const holidayShifts = getNumberValue(inputHoliday)
   const weekendShifts = getNumberValue(inputFree)
-  const holidayNightHours = getNumberValue(inputHolidayNight)
 
   let hasErrors = false
 
@@ -419,13 +375,6 @@ function validateAllInputs() {
     inputNight.classList.remove('error')
   }
 
-  if (holidayShifts > totalShifts) {
-    markError(inputHoliday)
-    hasErrors = true
-  } else {
-    inputHoliday.classList.remove('error')
-  }
-
   if (weekendShifts > totalShifts) {
     markError(inputFree)
     hasErrors = true
@@ -433,6 +382,8 @@ function validateAllInputs() {
     inputFree.classList.remove('error')
   }
 
+  // Праздничные и доп. часы не валидируются по сменам
+  inputHoliday.classList.remove('error')
   inputHolidayNight.classList.remove('error')
   inputAdditionally.classList.remove('error')
   inputAdditionallyNight.classList.remove('error')
@@ -470,18 +421,18 @@ function trackInput(input) {
 }
 trackInput(inputHoliday)
 
-function trackCheckbox(checkbox) {
+function trackCheckboxHoliday(checkbox) {
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) {
-      showBlock(checkboxBlockNight)
+      showBlock(holidayWrapper)
     } else {
-      hideBlock(checkboxBlockNight)
+      hideBlock(holidayWrapper)
     }
   })
 }
-trackCheckbox(checkboxNight)
+trackCheckboxHoliday(checkboxHoliday)
 
-function trackCheckbox2(checkbox) {
+function trackCheckbox(checkbox) {
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) {
       showBlock(blockAdditionally)
@@ -493,9 +444,9 @@ function trackCheckbox2(checkbox) {
     }
   })
 }
-trackCheckbox2(checkboxAdditionally)
+trackCheckbox(checkboxAdditionally)
 
-// === Подсказка «?» под блоком доп. часов ===
+// === Подсказка «?» ===
 const isHoverCapable =
   window.matchMedia('(hover: hover)').matches && window.matchMedia('(pointer: fine)').matches
 
@@ -522,31 +473,24 @@ function toggleHelpTooltip() {
 
 if (helpWrapper && helpBtn) {
   if (isHoverCapable) {
-    // Десктоп: только hover, без фокуса
     helpWrapper.addEventListener('mouseenter', openHelpTooltip)
     helpWrapper.addEventListener('mouseleave', () => {
       closeHelpTooltip()
-      helpBtn.blur() // на случай, если фокус всё же появился
+      helpBtn.blur()
     })
-
-    // По клику всё равно работает (для доступности и тач-ноутбуков)
     helpBtn.addEventListener('click', e => {
       e.preventDefault()
       toggleHelpTooltip()
     })
   } else {
     let lastPointerToggle = 0
-
     helpBtn.addEventListener('pointerdown', e => {
       e.preventDefault()
       e.stopPropagation()
       lastPointerToggle = Date.now()
-
-      // Если подсказка открыта — закрываем и снимаем фокус.
-      // Если закрыта — открываем.
       if (helpWrapper.classList.contains('is-open')) {
         closeHelpTooltip()
-        helpBtn.blur() // ← вот это снимает синий «фокусный» вид
+        helpBtn.blur()
       } else {
         openHelpTooltip()
       }
@@ -556,7 +500,7 @@ if (helpWrapper && helpBtn) {
       if (Date.now() - lastPointerToggle < 350) return
       if (!helpWrapper.contains(e.target)) {
         closeHelpTooltip()
-        helpBtn.blur() // на всякий случай снимаем фокус и при клике вне
+        helpBtn.blur()
       }
     })
   }
@@ -596,13 +540,11 @@ const clearInput1 = () => {
   lastSavedTariff = null
 }
 
-// Восстанавливаем сохраненный тариф
 window.addEventListener('DOMContentLoaded', loadInput1)
 
-// Восстанавливаем видимость блоков, если чекбоксы были включены
 window.addEventListener('DOMContentLoaded', () => {
-  if (checkboxNight.checked) {
-    showBlock(checkboxBlockNight)
+  if (checkboxHoliday.checked) {
+    showBlock(holidayWrapper)
   }
   if (checkboxAdditionally.checked) {
     showBlock(blockAdditionally)
@@ -649,7 +591,6 @@ allInputs.forEach(input => {
   }
 })
 
-// === Enter → расчёт ===
 calculatorElem.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('input')) {
     e.preventDefault()
@@ -657,16 +598,11 @@ calculatorElem.addEventListener('keydown', e => {
   }
 })
 
-function validateShifts(total, night, holiday, weekend, holidayNight) {
+function validateShifts(total, night, weekend) {
   let isValid = true
 
   if (night > total) {
     markError(inputNight)
-    isValid = false
-  }
-
-  if (holiday > total) {
-    markError(inputHoliday)
     isValid = false
   }
 
@@ -685,21 +621,17 @@ function validateShifts(total, night, holiday, weekend, holidayNight) {
 
 const examinationInput = e => {
   let value = e.target.value
-
   if (value === '') {
     e.target.value = ''
     return ''
   }
-
   value = value.replace(/\D/g, '')
-
   if (value === '') {
     e.target.value = ''
     return ''
   }
 
   let numericValue = parseInt(value, 10)
-
   if (isNaN(numericValue)) {
     e.target.value = ''
     return ''
@@ -707,8 +639,8 @@ const examinationInput = e => {
 
   if (e.target.id === 'input-tariff') {
     if (numericValue > MAX_INPUT1) numericValue = MAX_INPUT1
-  } else if (e.target.id === 'input-holiday-night') {
-    if (numericValue > MAX_HOLIDAY_NIGHT_HOURS) numericValue = MAX_HOLIDAY_NIGHT_HOURS
+  } else if (e.target.id === 'input-holiday' || e.target.id === 'input-holiday-night') {
+    if (numericValue > MAX_HOLIDAY_HOURS) numericValue = MAX_HOLIDAY_HOURS
   } else if (e.target.id === 'input-additionally' || e.target.id === 'input-additionally-night') {
     if (numericValue > MAX_ADDITIONALLY_HOURS) numericValue = MAX_ADDITIONALLY_HOURS
   } else {
@@ -748,7 +680,6 @@ allInputsForProtection.forEach(input => {
       ) {
         return
       }
-
       if (!/^\d$/.test(e.key)) {
         e.preventDefault()
       }
@@ -790,20 +721,19 @@ const formatMoney = amount =>
 // === Основной расчёт ===
 function calculateSalary() {
   clearAllInputErrors()
-
   if (!validateInputs()) return false
 
-  const [hourlyRate, totalShifts, nightShifts, holidayShifts, weekendShifts, holidayNightHours] = [
-    inputTariff,
-    inputAllShifts,
-    inputNight,
-    inputHoliday,
-    inputFree,
-    inputHolidayNight,
-  ].map(getNumberValue)
+  const [hourlyRate, totalShifts, nightShifts, holidayDayHours, weekendShifts, holidayNightHours] =
+    [
+      inputTariff,
+      inputAllShifts,
+      inputNight,
+      inputHoliday, // Теперь это ЧАСЫ (день)
+      inputFree,
+      inputHolidayNight, // Теперь это ЧАСЫ (ночь)
+    ].map(getNumberValue)
 
-  if (!validateShifts(totalShifts, nightShifts, holidayShifts, weekendShifts, holidayNightHours))
-    return false
+  if (!validateShifts(totalShifts, nightShifts, weekendShifts)) return false
 
   let additionallyHours = 0
   let additionallyNightHours = 0
@@ -816,7 +746,7 @@ function calculateSalary() {
     hourlyRate,
     totalShifts,
     nightShifts,
-    holidayShifts,
+    holidayDayHours,
     weekendShifts,
     holidayNightHours,
     additionallyHours,
@@ -829,9 +759,7 @@ function calculateSalary() {
 function showValidationErrors() {
   const totalShifts = getNumberValue(inputAllShifts)
   const nightShifts = getNumberValue(inputNight)
-  const holidayShifts = getNumberValue(inputHoliday)
   const weekendShifts = getNumberValue(inputFree)
-  const holidayNightHours = getNumberValue(inputHolidayNight)
   const hourlyRate = getNumberValue(inputTariff)
 
   if (!hourlyRate || !totalShifts) {
@@ -840,48 +768,26 @@ function showValidationErrors() {
   }
 
   const errors = []
-
   if (nightShifts > totalShifts) errors.push('ночных смен')
-  if (holidayShifts > totalShifts) errors.push('праздничных смен')
   if (weekendShifts > totalShifts) errors.push('выходных смен')
-  if (holidayNightHours > nightShifts * 8) errors.push('праздн. ночных часов')
 
   if (errors.length > 0) {
     let errorMessage
-    if (errors.length === 4) {
-      errorMessage =
-        'Количество ночных, праздничных, выходных смен и праздничных ночных часов превышает допустимые значения!'
-    } else if (errors.length === 3) {
-      errorMessage = `${errors.slice(0, -1).join(', ')} и ${errors[errors.length - 1]} не может быть больше общего кол-ва!`
-    } else if (errors.length === 2) {
+    if (errors.length === 2) {
       errorMessage = `${errors.join(' и ')} не может быть больше общего кол-ва!`
     } else {
-      errorMessage = `${errors[0]} ${
-        errors[0].includes('праздничных ночных часов')
-          ? 'не может быть больше, чем праздничных смен'
-          : errors[0].includes('ночных часов')
-            ? 'не может быть больше, чем ночных смен'
-            : 'не может быть больше общего количества смен'
-      }!`
+      errorMessage = `${errors[0]} не может быть больше общего количества смен!`
     }
     showError(errorMessage)
   }
 }
 
-function getPluralEnding(num) {
-  const n = Math.abs(num) % 100
-  const n1 = n % 10
-  if (n > 10 && n < 20) return ''
-  if (n1 === 1) return 'а'
-  if (n1 >= 2 && n1 <= 4) return 'ы'
-  return ''
-}
-
+// === ИСПРАВЛЕННЫЙ РАСЧЁТ ===
 function calculateValues(
   hourlyRate,
   totalShifts,
   nightShifts,
-  holidayShifts,
+  holidayDayHours,
   weekendShifts,
   holidayNightHours,
   additionallyHours = 0,
@@ -894,6 +800,7 @@ function calculateValues(
   const nightRate = (shiftRate * NIGHT_PERCENT) / 100
   const nightSalary = (nightRate + shiftRate) * nightShifts
 
+  // === Сборка доп. часов в смены ===
   let remainingNight = additionallyNightHours
   let remainingDay = additionallyHours
 
@@ -926,49 +833,47 @@ function calculateValues(
   let addDaySalary = additionallyDayHoursPaid * hourlyRate
   let addNightSalary = additionallyNightHoursPaid * hourlyRate * (1 + NIGHT_PERCENT / 100)
 
+  // === ПРАЗДНИЧНЫЕ ЧАСЫ ===
+  // День: 100%
+  const holidayDaySalary = holidayDayHours * hourlyRate
+  // Ночь: база (100%) и надбавка (40%) отдельно
+  const holidayNightBase = holidayNightHours * hourlyRate
+  const holidayNightSurcharge = holidayNightHours * hourlyRate * (NIGHT_PERCENT / 100)
+
+  // === АВАНС / МОЛОКО / ВЫХОДНЫЕ ===
+  let milkCompensation
+  let weekendSalary
+  let holidayNightSalary
+
   if (checkboxAdvance.checked) {
     addDaySalary = 0
     addNightSalary = 0
+    milkCompensation = 0
+    weekendSalary = 0
+    holidayNightSalary = holidayNightBase // В аванс только база, без 40%
+  } else {
+    const additionalFullShifts = additionalNightShifts + additionalDayShifts
+    milkCompensation = (totalShifts + additionalFullShifts) * MILK_COMPENSATION
+    weekendSalary = (weekendShifts * shiftRate * WEEKEND_PERCENT) / 100
+    holidayNightSalary = holidayNightBase + holidayNightSurcharge
   }
 
   sumAdditionally = addDaySalary
   sumAdditionallyNight = addNightSalary
-
-  let milkCompensation
-  if (checkboxAdvance.checked) {
-    milkCompensation = 0
-  } else {
-    const additionalFullShifts = additionalNightShifts + additionalDayShifts
-    milkCompensation = (totalShifts + additionalFullShifts) * MILK_COMPENSATION
-  }
-
-  let holidaySalary = holidayShifts * shiftRate
-
-  let weekendSalary
-  if (checkboxAdvance.checked) {
-    weekendSalary = 0
-  } else {
-    weekendSalary = (weekendShifts * shiftRate * WEEKEND_PERCENT) / 100
-  }
-
-  let holidayNightInShifts
-  if (checkboxAdvance.checked) {
-    holidayNightInShifts = 0
-  } else {
-    holidayNightInShifts = holidayNightHours / 8
-  }
-
-  sumNightHoliday = holidayNightInShifts * nightRate
-
+  sumHolidaySalary = holidayDaySalary
+  sumNightHoliday = holidayNightSalary
   sumWeekend = weekendSalary
+  sumMilk = milkCompensation
+  sumNight = nightRate * nightShifts + addNightSalary
 
+  // === ИТОГОВАЯ СУММА ===
   sum =
     daySalary +
     nightSalary +
     milkCompensation +
-    holidaySalary +
     weekendSalary +
-    sumNightHoliday +
+    holidayDaySalary +
+    holidayNightSalary +
     addDaySalary +
     addNightSalary
 
@@ -977,13 +882,12 @@ function calculateValues(
   sumClean = sum - taxAmount
   sumNal = taxAmount
 
-  sumNight = nightRate * nightShifts + addNightSalary
-  sumMilk = milkCompensation
-
-  sumSalary = sum - sumNight - sumMilk - sumWeekend - sumNightHoliday
+  // Оклад (базовая часть без надбавок и компенсаций)
+  // Отнимаем только 40% надбавку за праздничную ночь (если не аванс)
+  const holidayNightSurchargeForSalary = checkboxAdvance.checked ? 0 : holidayNightSurcharge
+  sumSalary = sum - sumNight - sumMilk - sumWeekend - holidayNightSurchargeForSalary
   sumHarmfulConditions = (sumSalary * HARMFUL_PERCENT) / 100
   sumSalaryPercent = sumSalary - sumHarmfulConditions
-  sumHolidaySalary = holidaySalary
 }
 
 function uncheckAllCheckboxes(checkbox) {
@@ -1005,13 +909,13 @@ function clearAll() {
     inputAdditionallyNight,
   ]
 
-  uncheckAllCheckboxes(checkboxNight)
+  uncheckAllCheckboxes(checkboxHoliday)
   uncheckAllCheckboxes(checkboxAdvance)
   uncheckAllCheckboxes(checkboxAdditionally)
   hideBlock(checkboxBlock)
-  hideBlock(checkboxBlockNight)
   hideBlock(blockAdditionally)
   hideBlock(blockAdditionallyNight)
+  hideBlock(holidayWrapper)
   closeHelpTooltip()
 
   if (!inputs || !Array.isArray(inputs)) {
@@ -1019,11 +923,9 @@ function clearAll() {
     return
   }
 
-  inputs.forEach((input, index) => {
+  inputs.forEach(input => {
     if (input && typeof input === 'object') {
       input.value = ''
-    } else {
-      console.warn(`Инпут ${index + 1} не найден:`, input)
     }
   })
 
@@ -1052,7 +954,7 @@ function renderBlock() {
   if (sumHolidaySalary > 0) {
     additionalBlocks += `
     <div class="fl">
-      <img src="img/santa-claus.svg" alt="nalog" width="20px" height='20px'> Праздничные: 
+      <img src="img/santa-claus.svg" alt="holiday" width="20px" height="20px"> Праздничные (день): 
       <span class="result-sp">${formatMoney(sumHolidaySalary)}</span>
     </div>`
   }
@@ -1060,7 +962,7 @@ function renderBlock() {
   if (sumNightHoliday > 0) {
     additionalBlocks += `
     <div class="fl">
-      <img src="img/zzz.svg" alt="zzz" width="20px" height='20px'> Праздничные ночные: 
+      <img src="img/zzz.svg" alt="holiday-night" width="20px" height="20px"> Праздничные (ночь): 
       <span class="result-sp">${formatMoney(sumNightHoliday)}</span>
     </div>`
   }
@@ -1115,11 +1017,7 @@ cleanInput.addEventListener('click', clearAll)
 setTimeout(function () {
   const loader = document.getElementById('pwa-loader')
   const appContent = document.getElementById('app-content')
-
-  if (loader && loader.style.display !== 'none') {
-    loader.style.display = 'none'
-  }
-
+  if (loader && loader.style.display !== 'none') loader.style.display = 'none'
   if (appContent && appContent.style.display !== 'block') {
     appContent.style.display = 'block'
     appContent.classList.add('show')
@@ -1135,22 +1033,14 @@ if ('serviceWorker' in navigator) {
     if (isGitHubPages) {
       const path = window.location.pathname
       const pathParts = path.split('/')
-
-      if (pathParts.length > 2) {
-        swPath = '/' + pathParts[1] + '/sw.js'
-      }
+      if (pathParts.length > 2) swPath = '/' + pathParts[1] + '/sw.js'
     }
-
-    console.log('Регистрация Service Worker по пути:', swPath)
 
     navigator.serviceWorker
       .register(swPath)
       .then(registration => {
-        console.log('Service Worker успешно зарегистрирован:', registration.scope)
-
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing
-
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               console.log('Доступна новая версия приложения')
@@ -1159,18 +1049,8 @@ if ('serviceWorker' in navigator) {
         })
       })
       .catch(error => {
-        console.log('Ошибка регистрации Service Worker:', error)
-
         if (isGitHubPages && error.message.includes('404')) {
-          console.log('Пробуем альтернативный путь...')
-
-          const altSwPath = '/salary-calculator/sw.js'
-          navigator.serviceWorker
-            .register(altSwPath)
-            .then(reg =>
-              console.log('Service Worker зарегистрирован по альтернативному пути:', reg.scope)
-            )
-            .catch(err => console.log('Вторая попытка также не удалась:', err))
+          navigator.serviceWorker.register('/salary-calculator/sw.js').catch(() => {})
         }
       })
   })
@@ -1194,9 +1074,7 @@ function showInstallButton() {
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
 
   let buttonText = isMobile ? '📱 Установить' : '➕ Установить приложение'
-  if (isIOS) {
-    buttonText = '📲 Добавить на главный экран'
-  }
+  if (isIOS) buttonText = '📲 Добавить на главный экран'
 
   const installBtn = document.createElement('button')
   installBtn.textContent = buttonText
@@ -1231,16 +1109,12 @@ function showInstallButton() {
       )
       return
     }
-
     if (!deferredPrompt) return
-
     installBtn.textContent = 'Устанавливается...'
     installBtn.disabled = true
-
     try {
       deferredPrompt.prompt()
       const { outcome } = await deferredPrompt.userChoice
-
       if (outcome === 'accepted') {
         installBtn.textContent = '✓ Установлено!'
         setTimeout(() => {
@@ -1252,11 +1126,9 @@ function showInstallButton() {
         installBtn.disabled = false
       }
     } catch (error) {
-      console.error('Ошибка установки:', error)
       installBtn.textContent = buttonText
       installBtn.disabled = false
     }
-
     deferredPrompt = null
   })
 
@@ -1271,9 +1143,7 @@ function showInstallButton() {
     if (installBtn.parentNode) {
       installBtn.style.opacity = '0'
       setTimeout(() => {
-        if (installBtn.parentNode) {
-          installBtn.remove()
-        }
+        if (installBtn.parentNode) installBtn.remove()
       }, 300)
     }
   }, 10000)

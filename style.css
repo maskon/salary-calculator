@@ -776,6 +776,12 @@ body.dark-theme .help-btn:hover {
   }
 }
 
+/* Появление блока праздничных часов */
+#holiday-wrapper.is-visible {
+  display: block;
+  animation: blockIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 #block--result > * {
   opacity: 0;
   animation: rowIn 0.4s ease forwards;

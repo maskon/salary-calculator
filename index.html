@@ -111,35 +111,37 @@
               data-type="inputFree"
             />
           </div>
-          <div class="calculator__item">
-            <div class="fl">
-              <img src="img/wrapped-gift.svg" alt="gift" width="22px" />
-              <label for="input-holiday">Праздничные смены</label>
-            </div>
-            <input
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              class="form-control"
-              placeholder="0"
-              id="input-holiday"
-              data-type="inputHoliday"
-            />
-          </div>
-          <div class="checkbox_item checkbox__block" id="checkbox__block">
+          <div class="checkbox_item">
             <div class="calculator__item">
               <div class="fl">
-                <input type="checkbox" id="checkbox-night" class="form-control checkbox" />
-                <label for="checkbox-night">Ночные смены</label>
+                <input type="checkbox" id="checkbox-holiday" class="form-control checkbox" />
+                <label for="checkbox-holiday">Праздничные часы</label>
               </div>
             </div>
-            <p>Нажми если у тебя есть ночные праздничные смены</p>
+            <p class="calculator__item__text">Нажми, если работал в праздники</p>
           </div>
-          <div class="input__block__none" id="checkbox__block__night">
+
+          <div class="input__block__none" id="holiday-wrapper">
             <div class="calculator__item block__mb">
               <div class="fl">
-                <img src="img/night-with-stars.svg" alt="night" width="22px" />
-                <label for="input-holiday-night">Праздничные смены (ночь)</label>
+                <img src="img/santa-claus.svg" alt="holiday" width="22px" />
+                <label for="input-holiday">Праздничные часы (день)</label>
+              </div>
+              <input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                class="form-control"
+                placeholder="0"
+                id="input-holiday"
+                data-type="inputHoliday"
+              />
+            </div>
+
+            <div class="calculator__item block__mb" style="margin-top: 5px">
+              <div class="fl">
+                <img src="img/zzz.svg" alt="holiday-night" width="22px" />
+                <label for="input-holiday-night">Праздничные часы (ночь)</label>
               </div>
               <input
                 type="text"
@@ -151,8 +153,8 @@
                 data-type="inputHolidayNight"
               />
             </div>
-            <p class="calculator__item__text">Введи кол-во отработаных часов в ночь</p>
           </div>
+
           <div class="checkbox_item">
             <div class="calculator__item">
               <div class="fl">
@@ -160,10 +162,10 @@
                 <label for="checkbox-additionally">Дополнительные часы</label>
               </div>
             </div>
-            <p class="calculator__item__text">Нажми если у тебя доп отработанные часы</p>
+            <p class="calculator__item__text">Нажми, если у тебя доп отработанные часы</p>
           </div>
           <div class="input__block__none" id="input__block__additionally">
-            <div class="calculator__item">
+            <div class="calculator__item block__mb">
               <div class="fl">
                 <img src="img/sun.svg" alt="work" width="22px" />
                 <label for="input-holiday-additionally">Доп часы (дневное время)</label>
@@ -180,7 +182,7 @@
             </div>
           </div>
           <div class="input__block__none" id="input__block__additionally__night">
-            <div class="calculator__item">
+            <div class="calculator__item" style="margin-top: 5px">
               <div class="fl">
                 <img src="img/waning-crescent-moon.svg" alt="night" width="22px" />
                 <label for="input-additionally-night">Доп часы (ночное время)</label>
