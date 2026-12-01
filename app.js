@@ -215,12 +215,12 @@ function triggerError(message) {
 function applyTheme(theme) {
   const html = document.documentElement
   if (theme === 'dark') {
-    document.body.classList.add('dark-theme')
+    html.classList.add('dark-theme')
     html.style.colorScheme = 'dark'
     if (UI.themeToggle) UI.themeToggle.textContent = '☀️'
     if (UI.metaThemeColor) UI.metaThemeColor.setAttribute('content', '#121212')
   } else {
-    document.body.classList.remove('dark-theme')
+    html.classList.remove('dark-theme')
     html.style.colorScheme = 'light'
     if (UI.themeToggle) UI.themeToggle.textContent = '🌙'
     if (UI.metaThemeColor) UI.metaThemeColor.setAttribute('content', '#1668e3')
@@ -241,7 +241,7 @@ function initTheme() {
 
 if (UI.themeToggle) {
   UI.themeToggle.addEventListener('click', () => {
-    const isDark = document.body.classList.contains('dark-theme')
+    const isDark = document.documentElement.classList.contains('dark-theme') // ← html
     const newTheme = isDark ? 'light' : 'dark'
     applyTheme(newTheme)
     storage.set(CONFIG.STORAGE_KEY_THEME, newTheme)

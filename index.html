@@ -17,7 +17,26 @@
     <link rel="icon" href="favicon/favicon.ico" />
     <meta name="msapplication-TileColor" content="#1668e3" />
     <meta name="msapplication-config" content="favicon/browserconfig.xml" />
-    <meta name="theme-color" content="#1668e3" />
+
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('app_theme')
+          var theme
+          if (saved === 'dark' || saved === 'light') {
+            theme = saved
+          } else {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark-theme')
+          }
+          document.documentElement.style.colorScheme = theme
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#1668e3')
+        } catch (e) {}
+      })()
+    </script>
 
     <link rel="stylesheet" href="style.css" />
   </head>
