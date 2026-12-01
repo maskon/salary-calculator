@@ -28,6 +28,7 @@
   color-scheme: light;
 }
 
+html.dark-theme,
 body.dark-theme {
   --bg-body: #121212;
   --bg-card: #1e1e1e;
@@ -51,6 +52,11 @@ body.dark-theme {
   --theme-color: #1e1e1e;
 
   color-scheme: dark;
+}
+
+html {
+  background-color: var(--bg-body);
+  transition: background-color 0.3s ease;
 }
 
 /* Обнуление */
@@ -472,10 +478,10 @@ input::-moz-placeholder {
 /* ==========================================
    ИКОНКИ В ТЕМНОЙ ТЕМЕ (Инверсия в белый)
    ========================================== */
-body.dark-theme .calculator__item img,
-body.dark-theme .fl img,
-body.dark-theme .subtitle img,
-body.dark-theme .result-sp-fs img {
+html.dark-theme .calculator__item img,
+html.dark-theme .fl img,
+html.dark-theme .subtitle img,
+html.dark-theme .result-sp-fs img {
   filter: invert(1) brightness(1.2) contrast(1.2);
 }
 
@@ -544,19 +550,19 @@ body.dark-theme .result-sp-fs img {
   outline: none;
 }
 
-body.dark-theme .help-btn:focus:not(:focus-visible) {
+html.dark-theme .help-btn:focus:not(:focus-visible) {
   background: var(--bg-card);
   color: #fff;
   border-color: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-body.dark-theme .help-btn {
+html.dark-theme .help-btn {
   color: #fff;
   border-color: #fff;
 }
 
-body.dark-theme .help-btn:hover {
+html.dark-theme .help-btn:hover {
   background: #fff;
   color: #121212;
 }
