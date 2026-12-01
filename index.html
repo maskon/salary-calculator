@@ -2,10 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Калькулятор ЗП АО "САПТ"</title>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#1668e3" />
@@ -13,17 +10,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Калькулятор зарплаты" />
-    <link rel="icon" type="image/png" href="/favicon/icon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicon/icon-192x192.png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/favicon/icon-180x180.png" sizes="180x180" />
-    <link rel="apple-touch-icon" href="/favicon/icon-144x144.png" sizes="144x144" />
-    <link rel="icon" href="/favicon/favicon.ico" />
+    <link rel="icon" type="image/png" href="favicon/icon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="favicon/icon-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="favicon/icon-180x180.png" sizes="180x180" />
+    <link rel="apple-touch-icon" href="favicon/icon-144x144.png" sizes="144x144" />
+    <link rel="icon" href="favicon/favicon.ico" />
     <meta name="msapplication-TileColor" content="#1668e3" />
     <meta name="msapplication-config" content="favicon/browserconfig.xml" />
     <meta name="theme-color" content="#1668e3" />
 
     <link rel="stylesheet" href="style.css" />
-    <script src="path-fixer.js"></script>
   </head>
   <body>
     <div id="pwa-loader">
@@ -115,7 +111,7 @@
             <div class="calculator__item">
               <div class="fl">
                 <input type="checkbox" id="checkbox-holiday" class="form-control checkbox" />
-                <label for="checkbox-holiday">Праздничные часы</label>
+                <label for="checkbox-holiday">Праздничные смены</label>
               </div>
             </div>
             <p class="calculator__item__text">Нажми, если работал в праздники</p>
@@ -168,7 +164,7 @@
             <div class="calculator__item block__mb">
               <div class="fl">
                 <img src="img/sun.svg" alt="work" width="22px" />
-                <label for="input-holiday-additionally">Доп часы (дневное время)</label>
+                <label for="input-additionally">Доп часы (дневное время)</label>
               </div>
               <input
                 type="text"
@@ -233,7 +229,11 @@
           <div class="text" id="block--result"></div>
         </div>
         <footer class="footer">
-          <a class="footer__link" target="_blank" href="https://t.me/maskon12"
+          <a
+            class="footer__link"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://t.me/maskon12"
             >Написать разработчику</a
           >
         </footer>
@@ -278,7 +278,7 @@
     ></noscript>
     <!-- /Yandex.Metrika counter -->
 
-    <script src="error-handler.js"></script>
-    <script src="app.js"></script>
+    <script src="error-handler.js" defer></script>
+    <script src="app.js" defer></script>
   </body>
 </html>

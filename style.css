@@ -232,7 +232,11 @@ body {
   caret-color: var(--dark-blue);
   background-color: var(--bg-input);
   border-radius: 6px;
-  transition: all 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .form-control:focus {
@@ -311,14 +315,6 @@ input::-moz-placeholder {
   width: 20px;
   height: 20px;
   accent-color: var(--dark-blue);
-}
-
-.checkbox__block {
-  display: none;
-}
-
-.checkbox__block p {
-  margin-bottom: 10px;
 }
 
 /* ==========================================
@@ -587,16 +583,6 @@ body.dark-theme .help-btn:hover {
     visibility 0.25s;
 }
 
-.help-tooltip::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border: 6px solid transparent;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .help-tooltip {
     top: calc(100% + 6px);
@@ -758,7 +744,7 @@ body.dark-theme .help-btn:hover {
 /* ==========================================
    АНИМАЦИИ ПОЯВЛЕНИЯ
    ========================================== */
-.checkbox__block.is-visible,
+.is-visible,
 .input__block__none.is-visible,
 #block--result.is-visible {
   display: block;
@@ -777,11 +763,6 @@ body.dark-theme .help-btn:hover {
 }
 
 /* Появление блока праздничных часов */
-#holiday-wrapper.is-visible {
-  display: block;
-  animation: blockIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 #block--result > * {
   opacity: 0;
   animation: rowIn 0.4s ease forwards;
@@ -888,9 +869,6 @@ body.dark-theme .help-btn:hover {
   .mb {
     margin-bottom: 8px;
   }
-  .checkbox__block p {
-    margin-bottom: 6px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -919,4 +897,58 @@ body.dark-theme .help-btn:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Сообщение об ошибке */
+.error-message {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffebee;
+  border: 2px solid #ef5350;
+  color: #c62828;
+  padding: 12px 20px;
+  border-radius: 8px;
+  z-index: 9999;
+  font-size: 14px;
+  max-width: 90%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.error-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.error-close {
+  background: none;
+  border: none;
+  color: #c62828;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.error-close:hover {
+  background-color: rgba(198, 40, 40, 0.1);
+}
+
+body.dark-theme .error-message {
+  background: #4a1a1a;
+  border-color: #ef5350;
+  color: #ffcdd2;
+}
+
+body.dark-theme .error-close {
+  color: #ffcdd2;
 }
