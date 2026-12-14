@@ -606,8 +606,8 @@ function showInstallButton() {
   if (document.querySelector('.install-btn') || isStandalone) return;
 
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  let buttonText = isMobile ? '📱 Установить' : '➕ Установить приложение';
-  if (isIOS) buttonText = '📲 Добавить на главный экран';
+  let buttonText = isMobile ? 'Установить на рабочий стол' : '➕ Установить приложение';
+  if (isIOS) buttonText = 'Добавить на главный экран';
 
   const installBtn = document.createElement('button');
   installBtn.textContent = buttonText;
@@ -615,10 +615,10 @@ function showInstallButton() {
   installBtn.style.cssText = `
         position: fixed; bottom: ${isMobile ? '100px' : '30px'}; right: ${isMobile ? '10px' : '20px'};
         background: linear-gradient(135deg, #1668e3, #0d47a1); color: white;
-        padding: ${isMobile ? '10px 16px' : '12px 24px'}; border: none; border-radius: 25px;
-        cursor: pointer; z-index: 1000; font-size: ${isMobile ? '13px' : '14px'};
+        padding: ${isMobile ? '8px' : '10px'}; border: none; border-radius: 15px;
+        cursor: pointer; z-index: 1000; font-size: ${isMobile ? '12px' : '14px'};
         font-weight: 600; box-shadow: 0 4px 12px rgba(22, 104, 227, 0.3);
-        max-width: ${isMobile ? '140px' : '180px'}; word-wrap: break-word; text-align: center;
+        max-width: ${isMobile ? '180px' : '220px'}; word-wrap: break-word; text-align: center;
         opacity: 0; transform: translateY(20px); transition: opacity 0.3s ease, transform 0.3s ease;
     `;
 
