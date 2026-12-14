@@ -69,7 +69,6 @@ html {
 
 html,
 body {
-  height: 100%;
   width: 100%;
   font-size: 100%;
   -ms-text-size-adjust: 100%;
@@ -127,9 +126,7 @@ body {
   line-height: 1.2;
   color: var(--text-main);
   background-color: var(--bg-body);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ==========================================
@@ -184,7 +181,6 @@ body {
 .calculator {
   display: flex;
   flex-direction: column;
-  flex: 1;
   max-width: 600px;
   margin: 0 auto 10px;
   background-color: var(--bg-card);
