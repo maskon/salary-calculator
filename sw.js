@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salary-calculator-v4.26'
+const CACHE_NAME = 'salary-calculator-v4.27'
 const APP_PREFIX = 'salary-calculator'
 
 // Определяем путь для GitHub Pages
