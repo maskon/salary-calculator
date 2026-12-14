@@ -237,7 +237,7 @@ function calculateValues(inputs) {
   const nightRate = (shiftRate * CONFIG.NIGHT_PERCENT) / 100;
   const nightSalary = (nightRate + shiftRate) * nightShifts;
 
-  // --- Доп. часы (Считаем просто, без слияния в смены) ---
+  // --- Доп. часы ---
   let extraDayPay = addDayHours * hourlyRate;
   let extraNightPay = addNightHours * hourlyRate * (1 + CONFIG.NIGHT_PERCENT / 100);
 
@@ -252,13 +252,15 @@ function calculateValues(inputs) {
   let weekendPay = 0;
 
   if (isAdvance) {
-    // Доп. часы В АВАНСЕ УЧИТЫВАЮТСЯ (extraDayPay, extraNightPay не обнуляем)
     milkComp = 0;
     weekendPay = 0;
     holidayNightPay = holidayNightBase; // В аванс только база праздничных ночных
   } else {
-    // Молоко считаем за каждые полные 8 часов доп. времени
-    const extraMilkShifts = Math.floor((addDayHours + addNightHours) / CONFIG.HOURS_IN_SHIFT);
+    // Молоко: за каждые 8 часов доп. времени (округление вверх для дня и для ночи отдельно)
+    const extraDayMilkShifts = addDayHours > 0 ? Math.ceil(addDayHours / CONFIG.HOURS_IN_SHIFT) : 0;
+    const extraNightMilkShifts = addNightHours > 0 ? Math.ceil(addNightHours / CONFIG.HOURS_IN_SHIFT) : 0;
+    const extraMilkShifts = extraDayMilkShifts + extraNightMilkShifts;
+    
     milkComp = (totalShifts + extraMilkShifts) * CONFIG.MILK_COMPENSATION;
     weekendPay = (weekendShifts * shiftRate * CONFIG.WEEKEND_PERCENT) / 100;
   }
@@ -268,6 +270,7 @@ function calculateValues(inputs) {
     daySalary + nightSalary + milkComp + weekendPay + 
     holidayDayPay + holidayNightPay + extraDayPay + extraNightPay;
 
+  // Налог не берется с молока
   const taxableAmount = grossTotal - milkComp;
   const taxAmount = (taxableAmount * CONFIG.TAX_PERCENT) / 100;
   const netClean = grossTotal - taxAmount;
@@ -708,7 +711,6 @@ function initLoader() {
   }
 
   if (appContent) {
-    appContent.style.display = 'block';
     appContent.classList.add('show');
   }
 
@@ -728,6 +730,7 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     initApp();
     initLoader();
+    // Аварийная разблокировка скролла через 3 секунды при любом раскладе
     setTimeout(() => {
       document.documentElement.classList.add('pwa-loaded');
       document.body.classList.add('pwa-loaded');
